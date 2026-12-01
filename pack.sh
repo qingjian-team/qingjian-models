@@ -2,19 +2,48 @@
 # 把一个模型目录打成 tar.gz、按 95MB 切块，写 manifest.json。用法见 docs/maintaining.md。
 set -euo pipefail
 
-MODEL=${1:?模型名，即 models/ 下的目录，如 zhiyi、hanzhang/tongbian、lm}
+MODEL=${1:?模型名，如 zhiyi/long-l12、zhiyi/feather-onnx、hanzhang/tongbian、hanzhang/zhangju/full、hanzhang/zhangju/lite、lm}
 VERSION=${2:?版本号，主.次.修订，如 1.0.0}
 SOURCE=${3:?模型目录}
 PART_BYTES=$((95 * 1000 * 1000))
 
+single_match() {
+  local pattern="$1"
+  local matches=()
+  while IFS= read -r -d '' f; do
+    matches+=("$(basename "$f")")
+  done < <(find "$SOURCE" -maxdepth 1 -type f -name "$pattern" -print0 | sort -z)
+  if [[ ${#matches[@]} -ne 1 ]]; then
+    echo "期望在 $SOURCE 下恰好找到 1 个 $pattern，实际找到 ${#matches[@]} 个" >&2
+    exit 1
+  fi
+  FILES=("${matches[0]}")
+}
+
+LICENSE_DIR="$MODEL"
 case "$MODEL" in
-  zhiyi) FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md) ;;
-  zhiyi-onnx) FILES=(laya.int8g.onnx tokenizer.json unified_vocab.json rl_agent_config.json) ;;
-  zhiyi-feather) FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md) ;;
-  zhiyi-feather-onnx) FILES=(laya.int8g.onnx tokenizer.json unified_vocab.json rl_agent_config.json) ;;
-  hanzhang/tongbian) FILES=(hanzhang-tongbian-small.qjm) ;;
-  hanzhang/zhiwei) FILES=(hanzhang-zhiwei-small.qjm) ;;
-  lm) FILES=(lm.qj) ;;
+  zhiyi/long-l12)
+    FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md) ;;
+  zhiyi/long-l12-onnx)
+    LICENSE_DIR="zhiyi/long-l12"
+    FILES=(laya.int8g.onnx tokenizer.json unified_vocab.json rl_agent_config.json) ;;
+  zhiyi/feather)
+    FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md) ;;
+  zhiyi/feather-onnx)
+    LICENSE_DIR="zhiyi/feather"
+    FILES=(laya.int8g.onnx tokenizer.json unified_vocab.json rl_agent_config.json) ;;
+  hanzhang/tongbian)
+    FILES=(hanzhang-tongbian-small.qjm) ;;
+  hanzhang/zhiwei)
+    FILES=(hanzhang-zhiwei-small.qjm) ;;
+  hanzhang/zhangju/full)
+    LICENSE_DIR="hanzhang/zhangju"
+    single_match 'zhangju-full-*.qjm' ;;
+  hanzhang/zhangju/lite)
+    LICENSE_DIR="hanzhang/zhangju"
+    single_match 'zhangju-lite-*.qjm' ;;
+  lm)
+    FILES=(lm.qj) ;;
   *) echo "不认识的模型：$MODEL" >&2; exit 1 ;;
 esac
 
@@ -30,7 +59,7 @@ for f in "${FILES[@]}"; do
   [[ -f "$SOURCE/$f" ]] || { echo "缺少 $SOURCE/$f" >&2; exit 1; }
   cp "$SOURCE/$f" "$STAGE/$MODEL/$f"
 done
-[[ -f "$ROOT/models/$MODEL/LICENSE" ]] && cp "$ROOT/models/$MODEL/LICENSE" "$STAGE/$MODEL/LICENSE"
+[[ -f "$ROOT/models/$LICENSE_DIR/LICENSE" ]] && cp "$ROOT/models/$LICENSE_DIR/LICENSE" "$STAGE/$MODEL/LICENSE"
 
 rm -rf "$OUT" && mkdir -p "$OUT"
 COPYFILE_DISABLE=1 tar -czf "$STAGE/$TAG.tar.gz" -C "$STAGE" "$MODEL"

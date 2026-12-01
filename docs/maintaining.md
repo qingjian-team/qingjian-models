@@ -4,15 +4,17 @@
 
 ## 目录与标签
 
-模型按系列分目录：`models/lm/`、`models/zhiyi/`、`models/zhiyi-onnx/`、`models/zhiyi-feather/`、`models/zhiyi-feather-onnx/`、`models/hanzhang/tongbian/`、`models/hanzhang/zhiwei/`。
-`lm` 是青简语言模型 `lm.qj`（主仓库 `dict-convert bigram` 统计、`pack lm` 打包）。
-`zhiyi` 是 safetensors（macOS 用 candle 跑），`zhiyi-onnx` 是知意输入法发布的 int8 ONNX 原样转发（Windows 用 ONNX Runtime 跑），分词表与词表两边相同。
-知意的几条模型线各占一组目录，用户在输入法里选用哪个，同时在线：`zhiyi` / `zhiyi-onnx` 是 1.4V2-Long-L12，`zhiyi-feather` / `zhiyi-feather-onnx` 是 zhen-feather。
-上游同一条线出新版（feather 的下一版）在原目录升次版本；新的一条线另开目录。转发只带青简运行要的文件，不带上游的 `candle_ref/`（GPL-3.0-only）、测试向量与联想用的图。
-每个目录至少有 `LICENSE`，打包时拷进压缩包。
+模型按系列与型号分目录，同一型号只有一个目录（不同档位或运行时共用该目录的 `LICENSE`）：
+- `models/hanzhang/tongbian/`、`models/hanzhang/zhiwei/`、`models/hanzhang/zhangju/`（青简自研含章系列；章句分 `full` 桌面档与 `lite` 移动档，`zhangju-{full,lite}-YYYYMMDD.qjm` 由主仓库 `dict-convert pack trigram` 封装）
+- `models/zhiyi/long-l12/`、`models/zhiyi/feather/`（知意系列，同一型号下 safetensors 给 candle、int8 ONNX 给 ONNX Runtime，共用型号目录与 `LICENSE`）
+- `models/lm/`（旧二元语言模型 `lm.qj`，历史保留）
 
-一个模型的一个版本对应一个 Release，标签是「目录把斜杠换成横杠」+ `-v` + 版本号：
-`lm-v1.0.0`、`zhiyi-v1.0.0`、`zhiyi-onnx-v1.0.0`、`hanzhang-tongbian-v1.0.0`、`hanzhang-zhiwei-v1.0.0`。各模型分开发，更新一个不用重传别的。
+知意的几条模型线各占 `models/zhiyi/` 下的一个子目录，用户在输入法里选用哪个，同时在线：`long-l12` 是 1.4V2-Long-L12，`feather` 是 zhen-feather。
+上游同一条线出新版（feather 的下一版）在原目录升次版本；新的一条线另开子目录。转发只带青简运行要的文件，不带上游的 `candle_ref/`（GPL-3.0-only）、测试向量与联想用的图。
+每个型号目录至少有 `LICENSE`，打包时拷进压缩包。
+
+一个模型的一个版本对应一个 Release，标签是「打包名把斜杠换成横杠」+ `-v` + 版本号：
+`hanzhang-zhangju-full-v1.0.0`、`hanzhang-zhangju-lite-v1.0.0`、`hanzhang-tongbian-v1.0.0`、`hanzhang-zhiwei-v1.0.0`、`zhiyi-long-l12-v1.1.0`、`zhiyi-long-l12-onnx-v1.1.0`、`zhiyi-feather-v1.1.0`、`zhiyi-feather-onnx-v1.1.0`、`lm-v1.0.0`（知意已发出的 v1.0.0 历史标签 `zhiyi-v1.0.0`、`zhiyi-onnx-v1.0.0`、`zhiyi-feather-v1.0.0`、`zhiyi-feather-onnx-v1.0.0` 保持不动，供既有客户端按 `index.json` 照常下载）。各模型分开发，更新一个不用重传别的。
 
 版本号是「主.次.修订」：
 
@@ -47,10 +49,14 @@
 ## 打包
 
 ```bash
-./pack.sh zhiyi 1.0.0 "<模型目录>"
+./pack.sh zhiyi/long-l12 1.1.0 "<模型目录>"
+./pack.sh zhiyi/long-l12-onnx 1.1.0 "<解开的 laya-zhen-long-l12-int8g.zip>"
+./pack.sh zhiyi/feather 1.1.0 "<模型目录>"
+./pack.sh zhiyi/feather-onnx 1.1.0 "<解开的 int8g.zip>"
 ./pack.sh hanzhang/zhiwei 1.0.0 "<模型目录>"
+./pack.sh hanzhang/zhangju/full 1.0.0 "<放 zhangju-full-YYYYMMDD.qjm 的目录>"
+./pack.sh hanzhang/zhangju/lite 1.0.0 "<放 zhangju-lite-YYYYMMDD.qjm 的目录>"
 ./pack.sh lm 1.0.0 "<放 lm.qj 的目录>"
-./pack.sh zhiyi-onnx 1.0.0 "<解开的 laya-zhen-long-l12-int8g.zip>"
 ```
 
 `zhiyi-onnx` 的来源是知意输入法 Release `model-zhen-long-l12` 的 `laya-zhen-long-l12-int8g.zip`；打包前核对 `laya.int8g.onnx` 的 SHA-256 与上游 `scripts/fetch_model.py` 里的 `ONNX_SHA256` 一致。
