@@ -2,8 +2,8 @@
 # 把一个模型目录打成 tar.gz、按 95MB 切块，写 manifest.json。用法见 docs/maintaining.md。
 set -euo pipefail
 
-MODEL=${1:?模型名，如 zhiyi/long-l12、zhiyi/feather-onnx、hanzhang/tongbian、hanzhang/zhangju/full、hanzhang/zhangju/lite、lm}
-VERSION=${2:?版本号，主.次.修订，如 1.0.0}
+MODEL=${1:?模型名，如 zhiyi/long-l12、zhiyi/feather-onnx、zhiyi/flash、zhiyi/pumpkin、hanzhang/tongbian、hanzhang/zhangju/full、hanzhang/zhangju/lite、lm}
+VERSION=${2:?版本号，日期 YYYY-MM-DD（如 2026-11-30）或 主.次.修订（如 1.0.0）}
 SOURCE=${3:?模型目录}
 PART_BYTES=$((95 * 1000 * 1000))
 
@@ -32,6 +32,10 @@ case "$MODEL" in
   zhiyi/feather-onnx)
     LICENSE_DIR="zhiyi/feather"
     FILES=(laya.int8g.onnx tokenizer.json unified_vocab.json rl_agent_config.json) ;;
+  zhiyi/flash)
+    FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md) ;;
+  zhiyi/pumpkin)
+    FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md) ;;
   hanzhang/tongbian)
     FILES=(hanzhang-tongbian-small.qjm) ;;
   hanzhang/zhiwei)
@@ -48,8 +52,14 @@ case "$MODEL" in
 esac
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
-[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "版本号要是 主.次.修订：$VERSION" >&2; exit 1; }
-TAG="${MODEL//\//-}-v$VERSION"
+if [[ "$VERSION" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}(\.[0-9]+)?$ ]]; then
+  TAG="${MODEL//\//-}-$VERSION"
+elif [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  TAG="${MODEL//\//-}-v$VERSION"
+else
+  echo "版本号要是 YYYY-MM-DD（可选 .N）或 主.次.修订：$VERSION" >&2
+  exit 1
+fi
 OUT="$ROOT/dist/$TAG"
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT

@@ -13,8 +13,10 @@
 | 青简语言模型（旧） | 二元语言模型 `lm.qj`，来自中文维基与 LCCC（已由含章·章句替代） | 历史版本 | CC-BY-SA-4.0 AND MIT |
 | 含章·通变 | 按敲的拼音给整句候选重新排序，不读前文 | 实验功能里下载（Linux 随包） | GPL-3.0-or-later |
 | 含章·知微 | 读光标前面的字，给整句候选重新排序 | 实验功能里下载 | GPL-3.0-or-later |
-| 知意 1.4V2-Long-L12 | 读光标前面的字与敲的拼音挑候选（含 safetensors 与 ONNX int8 两种运行时包），来自[知意输入法](https://github.com/dd1000001000/zhiyi_ime) | 实验功能里下载（推荐） | Apache-2.0 |
-| 知意 zhen-feather | 同上，轻量档（含 safetensors 与 ONNX int8），适合配置较低的设备 | 实验功能里下载 | Apache-2.0 |
+| 知意 均衡（`zhiyi-flash-1130`） | 读光标前面的字与敲的拼音挑候选（0.2B 8 层均衡版，safetensors），来自[知意输入法](https://github.com/dd1000001000/zhiyi_ime) | 实验功能里下载（推荐） | Apache-2.0 |
+| 知意 轻量（`zhiyi-feather-1127`） | 同上，轻量档（35M，safetensors），适合配置较低的设备 | 实验功能里下载 | Apache-2.0 |
+| 知意 高精（`zhiyi-pumpkin-1202`） | 同上，长文高精档（0.2B 16 层、256 上文，safetensors） | 实验功能里下载 | Apache-2.0 |
+| 知意 1.4V2-Long-L12（旧） | 初代选词模型（含 safetensors 与 ONNX int8，已由知意 均衡替代） | 历史版本 | Apache-2.0 |
 
 含章（通变 / 知微 / 章句）是青简自己训练的模型系列。知意由知意输入法的作者训练并授权，感谢他的合作。
 

@@ -6,21 +6,16 @@
 
 模型按系列与型号分目录，同一型号只有一个目录（不同档位或运行时共用该目录的 `LICENSE`）：
 - `models/hanzhang/tongbian/`、`models/hanzhang/zhiwei/`、`models/hanzhang/zhangju/`（青简自研含章系列；章句分 `full` 桌面档与 `lite` 移动档，`zhangju-{full,lite}-YYYYMMDD.qjm` 由主仓库 `dict-convert pack trigram` 封装）
-- `models/zhiyi/long-l12/`、`models/zhiyi/feather/`（知意系列，同一型号下 safetensors 给 candle、int8 ONNX 给 ONNX Runtime，共用型号目录与 `LICENSE`）
+- `models/zhiyi/long-l12/`、`models/zhiyi/feather/`、`models/zhiyi/flash/`、`models/zhiyi/pumpkin/`（知意系列，各型号独立子目录与 `LICENSE`）
 - `models/lm/`（旧二元语言模型 `lm.qj`，历史保留）
 
 知意的几条模型线各占 `models/zhiyi/` 下的一个子目录，用户在输入法里选用哪个，同时在线：`long-l12` 是 1.4V2-Long-L12，`feather` 是 zhen-feather。
 上游同一条线出新版（feather 的下一版）在原目录升次版本；新的一条线另开子目录。转发只带青简运行要的文件，不带上游的 `candle_ref/`（GPL-3.0-only）、测试向量与联想用的图。
 每个型号目录至少有 `LICENSE`，打包时拷进压缩包。
 
-一个模型的一个版本对应一个 Release，标签是「打包名把斜杠换成横杠」+ `-v` + 版本号：
-`hanzhang-zhangju-full-v1.0.0`、`hanzhang-zhangju-lite-v1.0.0`、`hanzhang-tongbian-v1.0.0`、`hanzhang-zhiwei-v1.0.0`、`zhiyi-long-l12-v1.1.0`、`zhiyi-long-l12-onnx-v1.1.0`、`zhiyi-feather-v1.1.0`、`zhiyi-feather-onnx-v1.1.0`、`lm-v1.0.0`（知意已发出的 v1.0.0 历史标签 `zhiyi-v1.0.0`、`zhiyi-onnx-v1.0.0`、`zhiyi-feather-v1.0.0`、`zhiyi-feather-onnx-v1.0.0` 保持不动，供既有客户端按 `index.json` 照常下载）。各模型分开发，更新一个不用重传别的。
+一个模型的一个版本对应一个 Release：新发布的日期版本号（`YYYY-MM-DD`）标签为「打包名把斜杠换成横杠」+ `-` + 版本号（如 `zhiyi-flash-2026-11-30`、`zhiyi-feather-2026-11-27`、`zhiyi-pumpkin-2026-12-02`、`hanzhang-tongbian-2026-11-20`）；历史 SemVer 标签（如 `zhiyi-v1.0.0`、`zhiyi-onnx-v1.0.0`、`zhiyi-feather-v1.0.0`、`hanzhang-tongbian-v1.0.0`、`hanzhang-zhangju-full-v1.0.0`、`lm-v1.0.0`）保持不动，供既有客户端按 `index.json` 照常下载。各模型分开发，更新一个不用重传别的。
 
-版本号是「主.次.修订」：
-
-- 主版本：文件格式或输入法读取方式变了，旧版输入法读不了。输入法写死认哪个主版本，只取这个主版本里最新的。
-- 次版本：重训或换了权重，格式不变。
-- 修订：只改打包、许可或说明，权重不变。
+版本号优先采用日期 `YYYY-MM-DD`（同一天补发可加 `.1` 后缀），一眼对应权重训练/发布快照；格式兼容性由 `index.json` 里的 `engine_format` 单独管理。历史包保留原 `主.次.修订` 写法。
 
 上游自己的名字（如知意的 `1.4V2-Long-L12`）不进标签，写在 Release 说明里。
 
@@ -35,7 +30,7 @@
 - `format`：清单本身的写法。改了字段的意思就加一，旧输入法看到读不懂的会提示更新。
 - 每个模型一条：
   - `id`：装到下载目录的 `models/<id>/`，配置里也记这个。定了不改，升版本只改下面的 `version` 与各 `tag`。
-  - `name`、`description`：卡片的标题与说明。标题写上游的型号原文。
+  - `name`、`description`：卡片的标题与说明。自研模型写中文型号名（如「含章 通变」），第三方模型按功能档位标注（如「知意 轻量 / 知意 均衡 / 知意 高精」），具体权重快照由 `version` 的日期区分。
   - `engine`：`zhiyi` 或 `hanzhang`，用哪套代码跑。
   - `engine_format`：这套代码要认得的模型格式。同一引擎换了模型结构（如知意 1.4V2-Long-L12 是 1、zhen-feather 是 2）就加一；输入法认不得的显示「需要新版输入法」，不给下载。
   - `version`：与 Release 标签里的版本号一致。
@@ -51,8 +46,9 @@
 ```bash
 ./pack.sh zhiyi/long-l12 1.1.0 "<模型目录>"
 ./pack.sh zhiyi/long-l12-onnx 1.1.0 "<解开的 laya-zhen-long-l12-int8g.zip>"
-./pack.sh zhiyi/feather 1.1.0 "<模型目录>"
-./pack.sh zhiyi/feather-onnx 1.1.0 "<解开的 int8g.zip>"
+./pack.sh zhiyi/feather 2026-11-27 "<模型目录>"
+./pack.sh zhiyi/flash 2026-11-30 "<模型目录>"
+./pack.sh zhiyi/pumpkin 2026-12-02 "<模型目录>"
 ./pack.sh hanzhang/zhiwei 1.0.0 "<模型目录>"
 ./pack.sh hanzhang/zhangju/full 1.0.0 "<放 zhangju-full-YYYYMMDD.qjm 的目录>"
 ./pack.sh hanzhang/zhangju/lite 1.0.0 "<放 zhangju-lite-YYYYMMDD.qjm 的目录>"
