@@ -59,9 +59,9 @@
 `zhiyi-feather` / `zhiyi-feather-onnx` 的来源是知意模型仓库（dd1000001000/zhiyi_models）的 Release，`-safetensors.zip` 与 `-int8g.zip`；
 打包前核对 `model.safetensors`、`laya.int8g.onnx` 的 SHA-256 与那个 Release 说明里列的一致（Hugging Face `zhiyi-ime/` 下同名仓库是同一份权重）。
 
-`pack.sh` 只打运行要的文件（每个模型的清单写在脚本里），加上 `models/<模型>/LICENSE`，打成 tar.gz，按 95MB 切块，输出到 `dist/<标签>/`：
+`pack.sh` 只打运行要的文件（每个模型的清单写在脚本里），加上 `models/<模型>/LICENSE`，打成 tar.gz，按 50MB 切块，输出到 `dist/<标签>/`：
 
-- `<标签>.tar.gz.part1`、`part2`……：Gitee 单个附件不能超过 100MB，所以切块；
+- `<标签>.tar.gz.part1`、`part2`……：Gitee 单个附件不能超过 100MB，同时兼容 v0.4.1 客户端 64 MiB 单块上限并降低弱网重传与内存峰值，所以按 50MB 切块；
 - `manifest.json`：模型、版本号、标签，每块的文件名、字节数、SHA-256，以及拼回来的整个压缩包的字节数与 SHA-256。
 
 脚本最后会把分块拼回去核对一遍，对不上就报错退出。压缩包解开是 `<模型目录>/` 一层，比如 `hanzhang/zhiwei/`。

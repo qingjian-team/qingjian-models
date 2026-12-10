@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 把一个模型目录打成 tar.gz、按 95MB 切块，写 manifest.json。用法见 docs/maintaining.md。
+# 把一个模型目录打成 tar.gz、按 50MB 切块，写 manifest.json。用法见 docs/maintaining.md。
 set -euo pipefail
 
 MODEL=${1:?模型名，如 zhiyi/long-l12、zhiyi/feather-onnx、zhiyi/flash、zhiyi/pumpkin、hanzhang/tongbian、hanzhang/zhangju/full、hanzhang/zhangju/lite、lm}
 VERSION=${2:?版本号，日期 YYYY-MM-DD（如 2026-11-30）或 主.次.修订（如 1.0.0）}
 SOURCE=${3:?模型目录}
-PART_BYTES=$((95 * 1000 * 1000))
+PART_BYTES=$((50 * 1000 * 1000))
 
 single_match() {
   local pattern="$1"
