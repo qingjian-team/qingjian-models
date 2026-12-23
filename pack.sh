@@ -21,6 +21,7 @@ single_match() {
 }
 
 LICENSE_DIR="$MODEL"
+OPTIONAL_FILES=()
 case "$MODEL" in
   zhiyi/long-l12)
     FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md) ;;
@@ -28,14 +29,17 @@ case "$MODEL" in
     LICENSE_DIR="zhiyi/long-l12"
     FILES=(laya.int8g.onnx tokenizer.json unified_vocab.json rl_agent_config.json) ;;
   zhiyi/feather)
-    FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md) ;;
+    FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md)
+    OPTIONAL_FILES=(next_rows.json) ;;
   zhiyi/feather-onnx)
     LICENSE_DIR="zhiyi/feather"
     FILES=(laya.int8g.onnx tokenizer.json unified_vocab.json rl_agent_config.json) ;;
   zhiyi/flash)
-    FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md) ;;
+    FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md)
+    OPTIONAL_FILES=(next_rows.json) ;;
   zhiyi/pumpkin)
-    FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md) ;;
+    FILES=(model.safetensors config.json tokenizer.json unified_vocab.json README.md)
+    OPTIONAL_FILES=(next_rows.json) ;;
   hanzhang/tongbian)
     FILES=(hanzhang-tongbian-small.qjm) ;;
   hanzhang/zhiwei)
@@ -68,6 +72,9 @@ mkdir -p "$STAGE/$MODEL"
 for f in "${FILES[@]}"; do
   [[ -f "$SOURCE/$f" ]] || { echo "缺少 $SOURCE/$f" >&2; exit 1; }
   cp "$SOURCE/$f" "$STAGE/$MODEL/$f"
+done
+for f in "${OPTIONAL_FILES[@]}"; do
+  [[ -f "$SOURCE/$f" ]] && cp "$SOURCE/$f" "$STAGE/$MODEL/$f"
 done
 [[ -f "$ROOT/models/$LICENSE_DIR/LICENSE" ]] && cp "$ROOT/models/$LICENSE_DIR/LICENSE" "$STAGE/$MODEL/LICENSE"
 
